@@ -21,6 +21,7 @@ int main(void) {
     strncpy(addr.sun_path,path,sizeof(addr.sun_path));
 
 
+
     if (connect(client,(struct sockaddr *)&addr,sizeof(addr))==-1) {
         perror("Failed to connect to server");
         int err = errno;

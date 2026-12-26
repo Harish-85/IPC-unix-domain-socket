@@ -3,6 +3,7 @@
 #include <sys/socket.h>
 #include <unistd.h>
 #include <sys/un.h>
+#include <poll.h>
 
 int main(void) {
     int server = socket(AF_UNIX,SOCK_SEQPACKET,0);
@@ -32,22 +33,33 @@ int main(void) {
         return EXIT_FAILURE;
     }
 
-    int client = accept( server,NULL,NULL);
+    struct pollfd polldata;
+    polldata.fd = server;
+    polldata.events = POLLIN;
 
-    if (client == -1) {
-        printf("%s\n", "Failed to accpt client");
-        return EXIT_FAILURE;
+    while (1) {
+
+        if (!poll(&polldata,1,0)) {
+            continue;
+        }
+
+        int client = accept( server,NULL,NULL);
+
+        if (client == -1) {
+            printf("%s\n", "Failed to accpt client");
+            return EXIT_FAILURE;
+        }
+
+
+        char buff[128];
+        int n = 0;
+        while ( (n = read(client,buff,sizeof(buff)))>0) {
+            buff[n] = '\0';
+            printf("%s\n",buff);
+        }
+
+        close(client);
     }
-
-
-    char buff[128];
-    int n = 0;
-    while ( (n = read(client,buff,sizeof(buff)))>0) {
-        buff[n] = '\0';
-        printf("%s\n",buff);
-    }
-
-    close(client);
     close(server);
 
 }
